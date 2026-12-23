@@ -157,7 +157,7 @@ h2,h3{text-wrap:balance}
 .slot.off{background:var(--soft);border-radius:6px;padding:16px;justify-content:center;gap:4px;font-size:14px}
 .slot.off b{font-size:17px}
 .slot.off .out{margin-top:10px;padding:6px 10px}
-.traybox{order:9;grid-column:1/-1;background:var(--soft);border-radius:8px;padding:12px}
+.traybox{scroll-margin:90px 0;grid-column:1/-1;background:var(--soft);border-radius:8px;padding:12px}
 .tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tray button{display:flex;align-items:center;gap:10px;background:var(--w);border:1px solid var(--line);border-radius:6px;padding:6px 10px 6px 6px;text-align:left;font-size:15px;min-height:64px;line-height:1.3}
 .tray button:hover:not(:disabled){border-color:var(--k)}
@@ -528,3 +528,41 @@ footer a:hover{color:var(--w)}
 .gform .gline{grid-column:1}
 .gform .gsel{grid-column:2;grid-row:1}
 @media(max-width:1100px){.gform .gsel{grid-column:1;grid-row:3}}
+
+/* 分享這一組、群裡的團購 */
+.sharebtn{width:100%;margin-top:8px}
+#sharebox{border:3px solid var(--y);border-radius:12px;padding:0;max-width:560px;width:calc(100% - 24px);max-height:calc(100vh - 24px);color:var(--k)}
+#sharebox::backdrop{background:#0008}
+.shin{padding:18px 20px}
+.shin h3{margin:0;font-size:22px}
+.shin p{margin:4px 0 10px}
+.shin textarea,.adbox textarea{display:block;width:100%;border:1px solid var(--k);border-radius:6px;padding:10px;font:15px/1.6 var(--body);resize:vertical;color:var(--k);background:var(--w)}
+.shin .big{display:flex;gap:6px;margin-bottom:10px}
+.shin .big img{width:calc((100% - 30px)/6);height:auto;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);border-radius:6px}
+.acts a.out,.acts a.black{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
+.grp{margin-top:12px}
+.gcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.gcard{border:2px solid var(--yb);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-align:center;background:var(--w)}
+.gcard .y{background:var(--y);padding:8px 10px;font-size:17px}
+.gcard .gi{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px}
+.gcard .gi img{width:100%;aspect-ratio:1;object-fit:contain}
+.gcard p{margin:0 10px 6px;font-size:14px;line-height:1.45;flex:1}
+.gcard .price{font-size:26px}
+.gcard .pill{margin:8px 10px 0;padding:10px;font-size:16px}
+.adbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:end;background:var(--soft);border-radius:10px;padding:14px 16px;margin:16px 0 26px}
+.adbox label{grid-column:1/-1;font-size:15px}
+.adbox label b{display:block;font-size:18px}
+.adbox .black{min-height:48px}
+@media(max-width:1100px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){
+.gcards{display:flex;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.gcard{flex:0 0 62%;scroll-snap-align:start}
+.adbox{grid-template-columns:minmax(0,1fr)}
+.adbox textarea,.shin textarea{font-size:16px}
+}
+.grpin{display:flex;align-items:center;gap:14px;margin:14px 0;padding:12px 18px;border:2px solid var(--k);border-radius:10px;background:var(--w);color:var(--k)}
+.grpin>span{flex:1;min-width:0}
+.grpin b{display:block;font-size:19px}
+.grpin small{display:block;font-size:14px;color:var(--g)}
+.grpin>i:last-child{font-style:normal;font-weight:700;white-space:nowrap}
+.grpin:hover{background:var(--y)}
