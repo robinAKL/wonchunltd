@@ -80,7 +80,7 @@ const grid=ks=>`<div class="grid">${ks.map(k=>card(k)).join('')}</div>`;
 const regions=()=>[['north','北岸／西區／東區'],['central','中區／CBD'],['pickup','East Tamaki 自取'],['other','其他地區']].map(([v,t])=>`<option value="${v}" ${S.region===v?'selected':''}>${t}</option>`).join('');
 const quick=()=>`<div class="quick"><span>試試：</span><button data-say="餃子">餃子</button><button data-say="泡麵">泡麵</button><button data-say="不辣的泡麵推薦">不辣的泡麵推薦</button><button data-go="guide">幫我挑一組</button></div>`;
 const ship=()=>`<div class="ship">${fa('f0d1')}<select data-region aria-label="取貨地區">${regions()}</select><span data-when></span></div>`;
-const searchBox=id=>`<div class="search"><form data-search><input id="${id}" aria-label="搜尋商品，或說說想吃什麼" autocomplete="off" placeholder="搜尋 ${N} 款商品，或說說想吃什麼" value="${esc(S.q)}"><button type="button" class="cam" data-cam aria-label="用圖片找商品" title="用圖片找商品">${fa('f030')}</button><button aria-label="搜尋">${fa('f002')}</button></form><div data-suggest></div></div>`;
+const searchBox=id=>`<div class="search"><form data-search><input id="${id}" aria-label="搜尋商品，或說說想吃什麼" autocomplete="off" placeholder="搜尋 ${N} 款商品，或說說想吃什麼" value="${esc(S.q)}"><button type="button" class="cam" data-cam aria-label="用圖片找商品" title="用圖片找商品">${fa('f030')}</button><button aria-label="搜尋">${fa('f002')}</button></form><i class="camtag" data-new="3 照相機：用圖片找商品" aria-hidden="true"></i><div data-suggest></div></div>`;
 const crumbs=list=>`<nav class="crumbs" aria-label="目前位置"><a href="#home">首頁</a>${list.map(([t,h])=>`<span>›</span>${h?`<a href="${h}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}`).join('')}</nav>`;
 
 /* 頁首、分類選單、頁尾 */
@@ -91,10 +91,10 @@ function catMenu(){
 }
 function top(){
  const nav=[['秒殺團購','#cat/sale'],['臨期出清','#cat/clear'],['特價活動','#sale'],['新鮮熟食','#cat/113'],['自有品牌','#cat/108'],['新品到貨','#cat/106'],['搶先預購','#cat/104']];
- $('#top').innerHTML=`<div class="bar"><div class="wrap"><div data-new="5 先看到出貨日">${ship()}</div><a href="#account">${fa('f023')}登錄賬戶</a><a href="#page/join">${fa('f044')}我要開戶</a><span>|</span><a href="#orders">${fa('f017')}我的訂單</a><span>|</span><a href="#cart">${fa('f07a')}購物車</a><span>|</span><a href="#page/contact">${fa('f025')}聯係我們</a><span>|</span><button class="en" data-en>ENGLISH</button></div></div>
- <header><div class="wrap head"><a class="logo" href="#home"><img src="${A}logo.png" alt="旺群購物"></a><div data-new="1 搜尋聽得懂說法">${searchBox('q')}</div><button class="topcart" data-go="cart" aria-label="查看購物車"><span class="ic">${fa('f07a')}<b data-count></b></span><span data-total></span></button></div>
+ $('#top').innerHTML=`<div class="bar"><div class="wrap"><div data-new="1 先看到出貨日">${ship()}</div><a href="#account">${fa('f023')}登錄賬戶</a><a href="#page/join">${fa('f044')}我要開戶</a><span>|</span><a href="#orders">${fa('f017')}我的訂單</a><span>|</span><a href="#cart">${fa('f07a')}購物車</a><span>|</span><a href="#page/contact">${fa('f025')}聯係我們</a><span>|</span><button class="en" data-en>ENGLISH</button></div></div>
+ <header><div class="wrap head"><a class="logo" href="#home"><img src="${A}logo.png" alt="旺群購物"></a><div data-new="2 搜尋聽得懂說法">${searchBox('q')}</div><button class="topcart" data-go="cart" aria-label="查看購物車"><span class="ic">${fa('f07a')}<b data-count></b></span><span data-total></span></button></div>
  <nav class="main wrap" aria-label="主選單"><button class="cat" data-cat aria-expanded="false" aria-controls="catmenu">${fa('f0c9')} 商品分類</button><div class="links"><a class="gonav" href="#guide">幫我挑</a>${nav.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</div></nav>
- <div class="mhead"><a class="logo" href="#home"><img src="${A}logo.png" alt="旺群購物"></a><button class="cam" data-cam aria-label="用圖片找商品">${fa('f030')}</button><button class="s" data-msearch>${fa('f002')}搜索</button><button class="menu" data-cat aria-label="商品分類">${fa('f0ca')}</button></div><div class="msearch" hidden>${searchBox('mq')}</div></header><div class="mship">${ship()}</div>${catMenu()}`;
+ <div class="mhead"><a class="logo" href="#home"><img src="${A}logo.png" alt="旺群購物"></a><button class="cam" data-cam data-new="3 用圖片找" aria-label="用圖片找商品">${fa('f030')}</button><button class="s" data-msearch data-new="2 搜尋">${fa('f002')}搜索</button><button class="menu" data-cat aria-label="商品分類">${fa('f0ca')}</button></div><div class="msearch" hidden>${searchBox('mq')}</div></header><div class="mship" data-new="1 先看到出貨日">${ship()}</div>${catMenu()}`;
  const col=(h,l)=>`<div><h5>${h}</h5>${l.map(([t,s])=>`<a href="${s[0]==='#'?s:'#page/'+s}">${t}</a>`).join('')}</div>`;
  $('#foot').innerHTML=`<div class="wrap cols"><div><img src="${A}logo.png" alt="" width="170"><p class="addr">Unit 3, 8 Laidlaw Way<br>East Tamaki, Auckland</p></div>${col('關於我們',[['關於我們','about'],['聯係方式','contact'],['參加團購','group'],['代理品牌','brands'],['合作方式','partner']])}${col('客戶服務',[['加入會員','join'],['我的賬戶','#account'],['支付方式','pay'],['配送政策','shipping'],['退換貨政策','returns']])}<div class="note"><h5>關於這份示意</h5>${N} 款商品、價格、海報與 Logo 取自旺群官網（${UPDATED}），活動以官網為準。智能導購由 InnoPro 製作，商品推薦與配組是示意，上架前由旺群審核。這個網站不會下單、不會付款。<a href="#insights">提案檢視：事件紀錄</a><a href="#share">提案檢視：團購群特價卡</a></div></div>`;
 }
@@ -200,11 +200,11 @@ function aiHTML(){
  }).join('');
  const follow=`<div class="follow">${a.suggestions.map(s=>`<button class="chip" data-follow="${esc(s)}">${esc(s)}</button>`).join('')}<form data-followf><input aria-label="還想怎麼調整" placeholder="還想怎麼調整？例如：換成不辣的、預算改 80 元"><button class="black">送出</button></form></div>`;
  if(!a.items.length)return `<div class="res" id="res" tabindex="-1"><div class="aihead"><img src="${A}shiba.png" alt=""><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div></div>${pics(a.imgs)}${follow}</div>`;
- return `<div class="res" id="res" tabindex="-1" data-new="3 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div>${a.ad?'':`<button class="out" data-follow="換一組不一樣的">${fa('f021')} 換一組</button>`}</div>${pics(a.imgs)}
+ return `<div class="res" id="res" tabindex="-1" data-new="6 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div>${a.ad?'':`<button class="out" data-follow="換一組不一樣的">${fa('f021')} 換一組</button>`}</div>${pics(a.imgs)}
  <div class="rbody"><ul class="slots">${tiles}</ul>
  <aside class="tot"><div class="price" id="set-total">${W.money(tot)}</div><p>${on.length} 樣${on.length!==a.items.length?`（移除 ${a.items.length-on.length} 樣）`:''}</p>${b?`<div class="meter ${tot>b?'over':''}" role="img" aria-label="預算 ${W.money(b)}，已用 ${W.money(tot)}"><i style="transform:scaleX(${Math.min(1,tot/b)})"></i></div><p>${tot>b?`<b class="warnt">超出預算 ${W.money(tot-b)}</b>，可以移除一樣`:`預算 ${W.money(b)}，還剩 ${W.money(b-tot)}`}</p>`:''}${sv?`<p class="sv">比原價省 ${W.money(sv)}</p>`:''}
  ${a.added?`<p class="done">${fa('f00c')} 已加入購物車</p><button class="pill" data-go="cart">查看購物車</button>`:`<button class="pill" data-aiadd ${on.length?'':'disabled'}>${a.ad?'全部加入購物車':'整組加入購物車'}</button>`}
- ${on.length?`<button class="out sharebtn" data-share="ai">${fa('f1e0')} 分享這一組</button>`:''}
+ ${on.length?`<button class="out sharebtn" data-new="7 分享到群組" data-share="ai">${fa('f1e0')} 分享這一組</button>`:''}
  <ul class="lim"><li>運費另計，特價品不計入免運額度</li>${lim}<li>${d.date}，${d.cutoff}</li></ul></aside></div>
  ${follow}<p class="by">${a.by?esc(a.by):`由 Claude 從旺群 ${N} 款商品挑選`}；價格依官網 ${UPDATED}，總價由系統計算。飲食限制依品名判斷，成分請看包裝。</p></div>`;
 }
@@ -217,7 +217,7 @@ const EX=['三個人吃火鍋，80 元內，不吃牛','辦公室下午茶零食
 function budgets(){const b=[3000,5000,8000,12000];if(S.ask.budget&&!b.includes(S.ask.budget))b.push(S.ask.budget);return b.sort((x,y)=>x-y).map(c=>opt(c,nd(c)+' 以內',S.ask.budget)).join('')+opt(0,'不限',S.ask.budget);}
 function guide(){
  const a=S.ask;
- return `<section id="guide" aria-labelledby="guide-h"><div class="gbox" data-new="2 幫我挑：打字或下拉"><div class="ghead"><img src="${A}shiba.png" alt=""><div><h2 id="guide-h">想吃什麼？小幫手幫你配一組</h2><p>直接打一句話，從旺群 ${N} 款商品裡幫你挑；或用下面的選單，從這波特價配。每一樣都能換。</p></div><span data-aibadge class="aib"></span></div>
+ return `<section id="guide" aria-labelledby="guide-h"><div class="gbox" data-new="5 幫我挑：打一句話就配好"><div class="ghead"><img src="${A}shiba.png" alt=""><div><h2 id="guide-h">想吃什麼？小幫手幫你配一組</h2><p>直接打一句話，從旺群 ${N} 款商品裡幫你挑；或用下面的選單，從這波特價配。每一樣都能換。</p></div><span data-aibadge class="aib"></span></div>
  <form class="gform" data-guide><div class="gline"><input id="ask-text" aria-label="想吃什麼、預算多少" autocomplete="off" enterkeyhint="go" placeholder="例如：三個人吃火鍋，80 元內，不吃牛" value="${esc(a.text)}"><button class="black">幫我挑</button></div>
  <div class="ex" aria-label="試試這些說法">${EX.map(t=>`<button type="button" data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  <div class="gsel"><label>想準備<select id="ask-use">${USESET.map(u=>opt(u.key,u.name,a.use)).join('')}</select></label><label>預算<select id="ask-budget">${budgets()}</select></label><label>飲食<select id="ask-avoid">${opt('','都可以',a.avoid)}${Object.entries(SP.AVOID).map(([k,t])=>opt(k,t,a.avoid)).join('')}</select></label></div></form></div>
@@ -255,11 +255,11 @@ function setHTML(){
   if(!ids.length&&!k)return '';
   if(!k){const low=Math.min(...ids.map(id=>G[id].price)),need=st.budget&&tot+low>st.budget?round(tot+low):0,name=s.name.replace(/^再加/,'');return `<li class="slot off"><b>${s.extra?'還可以加'+name:'已移除'+name}</b><span class="from">${price({price:low})} 起</span>${need?`<button class="out" data-add="${i}" data-need="${need}">預算加到 ${nd(need)}</button>`:`<button class="out" data-add="${i}">加入${name}</button>`}</li>`;}
   const p=G[k];return `<li class="slot ${st.open===i?'on':''}"><img src="${p.img}" alt="${esc(p.name)}" data-p="${k}"><div class="sname">${s.name.replace(/^再加/,'加購：')}</div><p>${esc(short(k))}</p>${price(p)}<div class="act">${ids.length>1?`<button class="out" data-open="${i}" aria-expanded="${st.open===i}" aria-label="${st.open===i?'收起':'換一款'}${s.name}">${st.open===i?'收起':'換一款'}</button>`:''}<button class="linkbtn" data-drop="${i}" aria-label="移除${s.name}">移除</button></div></li>${st.open===i?`<li class="traybox">${tray(i,ids)}</li>`:''}`;}).join('');
- return `<div class="res" id="res" tabindex="-1" data-new="3 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${u.name}，${on.length} 樣共 ${nz(tot)}</h3><p>${why}。</p></div>${SP.another(st.use,st.budget,G,st.avoid,st.picks,[])?`<button class="out" data-another>${fa('f021')} 換一組</button>`:''}</div>
+ return `<div class="res" id="res" tabindex="-1" data-new="6 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${u.name}，${on.length} 樣共 ${nz(tot)}</h3><p>${why}。</p></div>${SP.another(st.use,st.budget,G,st.avoid,st.picks,[])?`<button class="out" data-another>${fa('f021')} 換一組</button>`:''}</div>
  <div class="rbody"><ul class="slots">${tiles}</ul>
  <aside class="tot"><div class="price" id="set-total">${nz(tot)}</div>${st.budget?`<div class="meter" role="img" aria-label="預算 ${nd(st.budget)}，已用 ${nz(tot)}"><i style="transform:scaleX(${Math.min(1,tot/st.budget)})"></i></div><p>預算 ${nd(st.budget)}，還剩 ${nz(left)}</p>`:''}${sv?`<p class="sv">比原價省 ${nz(sv)}</p>`:''}
  ${st.added?`<p class="done">${fa('f00c')} 已加入購物車</p><button class="pill" data-go="cart">查看購物車</button>`:`<button class="pill" data-addset ${on.length?'':'disabled'}>整組加入購物車</button>`}
- ${on.length?`<button class="out sharebtn" data-share="set">${fa('f1e0')} 分享這一組</button>`:''}
+ ${on.length?`<button class="out sharebtn" data-new="7 分享到群組" data-share="set">${fa('f1e0')} 分享這一組</button>`:''}
  <ul class="lim"><li>運費另計，特價品不計入免運額度</li>${lim}<li>${d.date}，${d.cutoff}</li></ul></aside></div>
  ${st.avoid&&st.avoid!=='vegan'?`<p class="fine">依品名和品類避開。鍋底、醬料等加工品的完整成分請看包裝。</p>`:''}${st.people?`<p class="fine">你提到 ${st.people} 人：本地規則還不會按人數算份量。打一句話給小幫手，會依人數配量。</p>`:''}</div>`;
 }
@@ -348,7 +348,7 @@ async function addAds(files,go){
  if(go&&adImgs.length&&!bad&&!over&&$('#cambox').open)camGo();
 }
 function groupHTML(){
- return `<section class="grp"><div class="ybar">${fa('f06b')} 本週團購組合<small class="right">整組配好，可以換、可以直接買（示意）</small></div><div class="gcards">${USESET.map(u=>{const p=SP.build(u.key,5000,G).filter(Boolean);return p.length?`<article class="gcard"><b class="y">特價${u.name}一組</b><div class="gi">${p.slice(0,4).map(k=>`<img src="${G[k].img}" alt="" loading="lazy">`).join('')}</div><p>${p.map(k=>esc(short(k))).join('＋')}</p>${price({price:SP.total(p,G)})}<button class="pill" data-ready="${u.key}" data-budget="5000">打開這一組</button><button class="linkbtn" data-share="${u.key}">分享到群</button></article>`:'';}).join('')}</div></section>`;
+ return `<section class="grp" data-new="4 本週團購組合"><div class="ybar">${fa('f06b')} 本週團購組合<small class="right">整組配好，可以換、可以直接買（示意）</small></div><div class="gcards">${USESET.map(u=>{const p=SP.build(u.key,5000,G).filter(Boolean);return p.length?`<article class="gcard"><b class="y">特價${u.name}一組</b><div class="gi">${p.slice(0,4).map(k=>`<img src="${G[k].img}" alt="" loading="lazy">`).join('')}</div><p>${p.map(k=>esc(short(k))).join('＋')}</p>${price({price:SP.total(p,G)})}<button class="pill" data-ready="${u.key}" data-budget="5000">打開這一組</button><button class="linkbtn" data-share="${u.key}">分享到群</button></article>`:'';}).join('')}</div></section>`;
 }
 
 /* 特價活動 */
@@ -363,7 +363,7 @@ const redo=()=>{const e=$('#sale');if(e){e.outerHTML=saleHTML();refresh();}};
 /* 4 依你的喜好，這波推薦 */
 function personal(){
  const p=WHO[who];
- return `<section class="section" id="personal" data-new="4 依喜好推薦特價"><div class="ybar">${fa('f164')} 依你的喜好，這波推薦<div class="who"><small>示例喜好</small>${Object.entries(WHO).map(([k,x])=>`<button data-who="${k}" class="${k===who?'on':''}" aria-pressed="${k===who}">${x.label}</button>`).join('')}</div></div>
+ return `<section class="section" id="personal" data-new="8 依喜好推薦特價"><div class="ybar">${fa('f164')} 依你的喜好，這波推薦<div class="who"><small>示例喜好</small>${Object.entries(WHO).map(([k,x])=>`<button data-who="${k}" class="${k===who?'on':''}" aria-pressed="${k===who}">${x.label}</button>`).join('')}</div></div>
  <div class="reason"><p>${p.reason}</p><label><input type="checkbox" id="remember" ${remember?'checked':''}> 記住我的喜好</label><button class="linkbtn" id="forget">清除</button></div>
  <div class="grid">${p.items.slice(0,5).map(([k,w])=>card(k,{why:w})).join('')}</div><p class="fine">示例喜好，不是真實會員，也沒有使用歷史訂單。全素依品名標示，請以包裝為準。</p></section>`;
 }
@@ -374,7 +374,7 @@ const ICONPATH=Object.fromEntries(CAT.categories.map(c=>[c.name,c.path]));
 function home(){
  const fresh=sortKeys(inCat('106'),'new').slice(0,10);
  const tiles=TOPS.map(t=>{const k=sortKeys(inCat(t.path),'rec')[0];return `<a href="#cat/${t.path}"><img src="${G[k].img}" alt="" loading="lazy">${esc(t.name)}<small>${COUNT[t.path]} 款</small></a>`;}).join('');
- $('#app').innerHTML=slider()+`<div class="wrap"><a class="grpin" href="#cat/sale">${fa('f06b')}<span><b>本週團購組合</b><small>火鍋、烤肉、宵夜，整組配好，點開就能買</small></span><i>去看看 ›</i></a>${guide()}</div><div class="mcats"><h3>商品分類</h3><div class="g">${D.icons.map(c=>`<a href="#cat/${ICONPATH[c.t]||'all'}"><img src="${A+c.i}" alt=""><br>${c.t}</a>`).join('')}</div></div><div class="wrap">${saleHTML()}${personal()}
+ $('#app').innerHTML=slider()+`<div class="wrap"><a class="grpin" data-new="4 本週團購組合" href="#cat/sale">${fa('f06b')}<span><b>本週團購組合</b><small>火鍋、烤肉、宵夜，整組配好，點開就能買</small></span><i>去看看 ›</i></a>${guide()}</div><div class="mcats"><h3>商品分類</h3><div class="g">${D.icons.map(c=>`<a href="#cat/${ICONPATH[c.t]||'all'}"><img src="${A+c.i}" alt=""><br>${c.t}</a>`).join('')}</div></div><div class="wrap">${saleHTML()}${personal()}
  <section class="section"><div class="ybar">${fa('f005')} 新品到貨<a class="right more" href="#cat/106">看全部 ${COUNT['106']} 款 ›</a></div>${grid(fresh)}</section>
  <section class="section"><div class="ybar">${fa('f00a')} 依分類逛逛<small class="right">${N} 款商品</small></div><div class="tiles">${tiles}</div></section></div>`;
  watch();
@@ -649,7 +649,7 @@ document.addEventListener('drop',e=>{if(e.target.closest?.('#cambox')){e.prevent
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-camfile]')){const f=[...e.target.files];e.target.value='';addAds(f,true);return;}
  const t=e.target;
- if(t.id==='mark')document.body.classList.toggle('mark',t.checked);
+ if(t.id==='mark'){document.body.classList.toggle('mark',t.checked);if(t.checked&&!S.ai&&!S.set&&S.out!=='thinking'){const p=SP.build(S.ask.use,S.ask.budget,G,S.ask.avoid),a=p.length?S.ask:{...S.ask,use:'hotpot',budget:5000,avoid:''},q=p.length?p:SP.build('hotpot',5000,G);S.aiNote='';S.out='set';S.set={use:a.use,budget:a.budget,avoid:a.avoid,people:a.people,picks:q,seen:[q],open:-1,added:false};if(route()==='home')redoOut();}}
  else if(t.matches('[data-region]')){S.region=t.value;track('fulfilment_select',{region:S.region,fulfilment_type:S.region==='pickup'?'pickup':'delivery'});if(['cart','p','account'].includes(route()))render();else if((S.out==='set'||S.out==='ai')&&route()==='home')redoOut();else refresh();}
  else if(['ask-use','ask-budget','ask-avoid'].includes(t.id)){const k=t.id.slice(4);S.ask[k]=k==='budget'?+t.value:t.value;syncText();S.aiNote='';if(S.out!=='rest'){track('intent_submit',{use:S.ask.use,budget_cents:S.ask.budget||null,avoid:S.ask.avoid||null,entry:'select',understood:true,engine:'rules'});go('select');}}
  else if(t.id==='remember'){remember=t.checked;if(remember){save();toast('已記住，只存在這個瀏覽器');}else{try{localStorage.removeItem(PK);}catch{}track('preference_clear',{storage_scope:'this_browser_example'});}}

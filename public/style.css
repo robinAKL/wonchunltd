@@ -584,3 +584,12 @@ footer a:hover{color:var(--w)}
 #cambox [hidden]{display:none}
 .mhead .cam{margin-left:auto;background:none;border:0;font-size:22px;width:44px;height:44px;color:var(--k)}
 .mhead .cam+.s{margin-left:0}
+/* 標示新增功能：照相機的標籤放在搜尋框外層，才不會被裁掉 */
+.camtag{display:none;position:absolute!important;right:48px;top:3px;width:36px;height:32px;pointer-events:none}
+.mark .camtag{display:block}
+.mark .camtag::after{top:36px;left:auto;right:-8px;font-style:normal}
+.mark .sharebtn::after{top:auto;bottom:-20px}
+@media(max-width:767px){.mark .mhead .cam::after{top:auto;bottom:-14px;left:auto;right:0}
+.mark .mhead .s::after{top:-10px;left:auto;right:0}
+.mark .mship::after{top:auto;bottom:-14px}
+.mark .msearch .camtag::after{top:34px}}
