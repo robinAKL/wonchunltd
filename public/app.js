@@ -53,7 +53,7 @@ let orders=[];try{orders=JSON.parse(localStorage.getItem(OK)||'[]');if(!Array.is
 try{const c=JSON.parse(sessionStorage.getItem(CK)||'{}');for(const [k,q] of Object.entries(c))if(G[k]&&q>0)cart[k]=Math.min(99,q|0);}catch{}
 const saveCart=()=>{try{sessionStorage.setItem(CK,JSON.stringify(cart));}catch{}};
 const qs=new URLSearchParams(location.search),source=['line','wechat','facebook'].includes(qs.get('source'))?qs.get('source'):'homepage',session='demo-'+Math.random().toString(36).slice(2,10);
-const DEF=[['guide_view','「幫我挑」進入畫面','有多少人看到導購'],['special_filter','點特價用途（火鍋、烤肉⋯）','哪種用途最多人要'],['intent_submit','按「幫我挑」，或在搜尋框打需求','打字或下拉、需求與預算分布'],['ai_request','送給智能小幫手（幫我挑、搜尋）','AI 使用量'],['ai_result','小幫手回傳商品或一組','AI 成功率、一組幾樣'],['ai_fallback','小幫手沒回應，改用本地規則','可用性'],['guide_no_set','預算或條件配不出一組','缺哪種特價、預算差多少'],['set_view','看到配好的一組','配組觸及'],['set_customize','換一款、移除、加一樣、換一組','配組互動率'],['search_submit','送出搜尋','零結果率'],['search_recovery','用俗稱找到商品','俗稱救回'],['category_view','進入分類頁','分類熱度'],['product_view','打開商品頁','商品興趣'],['recommendation_view','喜好推薦區進入畫面','推薦觸及'],['recommendation_click','從推薦加入購物車','推薦加購率'],['preference_save','勾選記住喜好','自願記住'],['preference_clear','取消或清除喜好','可撤回'],['campaign_open','從團購群點進特價組','群組導流'],['share_set','按「分享這一組」複製','分享次數、發到哪種群'],['group_ad_paste','貼上群裡的廣告文字找商品','看到廣告找不到商品的人數'],['fulfilment_select','選擇取貨地區','配送偏好'],['add_to_cart','加入購物車','加購率、整組占比'],['cart_view','查看購物車','加購後查看'],['checkout_start','進入結帳頁','結帳率'],['order_submit_demo','示意結帳送出（不扣款）','流程走完'],['purchase','正式網店付款成功後','實際成交，待平台串接']];
+const DEF=[['guide_view','「幫我挑」進入畫面','有多少人看到導購'],['special_filter','點特價用途（火鍋、烤肉⋯）','哪種用途最多人要'],['intent_submit','按「幫我挑」，或在搜尋框打需求','打字或下拉、需求與預算分布'],['ai_request','送給智能小幫手（幫我挑、搜尋）','AI 使用量'],['ai_result','小幫手回傳商品或一組','AI 成功率、一組幾樣'],['ai_fallback','小幫手沒回應，改用本地規則','可用性'],['guide_no_set','預算或條件配不出一組','缺哪種特價、預算差多少'],['set_view','看到配好的一組','配組觸及'],['set_customize','換一款、移除、加一樣、換一組','配組互動率'],['search_submit','送出搜尋','零結果率'],['search_recovery','用俗稱找到商品','俗稱救回'],['category_view','進入分類頁','分類熱度'],['product_view','打開商品頁','商品興趣'],['recommendation_view','喜好推薦區進入畫面','推薦觸及'],['recommendation_click','從推薦加入購物車','推薦加購率'],['preference_save','勾選記住喜好','自願記住'],['preference_clear','取消或清除喜好','可撤回'],['campaign_open','從團購群點進特價組','群組導流'],['share_set','按「分享這一組」複製','分享次數、發到哪種群'],['group_ad_paste','上傳海報或貼廣告文字找商品','看到廣告找不到商品的人數'],['fulfilment_select','選擇取貨地區','配送偏好'],['add_to_cart','加入購物車','加購率、整組占比'],['cart_view','查看購物車','加購後查看'],['checkout_start','進入結帳頁','結帳率'],['order_submit_demo','示意結帳送出（不扣款）','流程走完'],['purchase','正式網店付款成功後','實際成交，待平台串接']];
 
 /* 路由：#home #search #cart #checkout #done/單號 #orders #account #cat/路徑 #p/商品 #page/說明頁 #share #insights */
 const PAGES={about:'關於我們',contact:'聯係方式',group:'參加團購',brands:'代理品牌',partner:'合作方式',join:'加入會員',pay:'支付方式',shipping:'配送政策',returns:'退換貨政策'};
@@ -125,11 +125,11 @@ function menu(open){const m=$('#catmenu');if(!m)return;m.hidden=open===undefined
 const AI={on:null,hist:[],cache:new Map()};
 fetch('api/guide',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{AI.on=!!(j&&j.ok&&j.ai);badge();}).catch(()=>{AI.on=false;badge();});
 function badge(){$$('[data-aibadge]').forEach(e=>{e.className='aib '+(AI.on?'on':AI.on===false?'off':'');e.textContent=AI.on?'Claude 智能導購':AI.on===false?'本地規則模式':'連線中…';e.title=AI.on?`由 Claude 從 ${N} 款商品挑選`:AI.on===false?'沒有連上 Claude API，使用本地規則與關鍵字搜尋':'';});}
-async function askAI(text,mode,budget,withHistory){
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+async function askAI(text,mode,budget,withHistory,imgs){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),mode==='ad'?60000:45000);
  try{
   const r=await fetch('api/guide',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-   body:JSON.stringify({text,mode,budget_cents:budget||0,history:withHistory?AI.hist.slice(-3):[],cart:Object.keys(cart).map(k=>G[k].id||k)})});
+   body:JSON.stringify({text,mode,...(imgs&&imgs.length?{images:imgs.map(d=>d.split(',')[1])}:{}),budget_cents:budget||0,history:withHistory?AI.hist.slice(-3):[],cart:Object.keys(cart).map(k=>G[k].id||k)})});
   const j=await r.json().catch(()=>({ok:false,error:'bad_response'}));
   if(!j.ok){if(j.error==='no_api_key')AI.on=false;throw new Error(j.error||'http_'+r.status);}
   AI.on=true;
@@ -138,24 +138,24 @@ async function askAI(text,mode,budget,withHistory){
  }finally{clearTimeout(t);}
 }
 let seq=0;
-async function guideAI(text,via,mode='guide'){
- const my=++seq;S.out='thinking';S.aiq=text;S.set=null;S.aiNote='';showOut(true);
+async function guideAI(text,via,mode='guide',imgs=[]){
+ const my=++seq;S.out='thinking';S.aiq=text;S.aimgs=imgs;S.set=null;S.aiNote='';showOut(true);
  const ad=mode==='ad';
- if(ad&&AI.on===false)return adLocal(text,via);
+ if(ad&&AI.on===false)return adLocal(text,via,imgs);
  track('ai_request',{mode,entry:via});
  const b=ad?0:SP.parse(text).budget||0;
  try{
-  const j=await askAI(text,mode,b,via==='followup');if(my!==seq)return;
+  const j=await askAI(text,mode,b,via==='followup',imgs);if(my!==seq)return;
   if(!j.items.length&&j.intent!=='answer')throw new Error('empty');
-  S.ai={...j,ad,q:text,budget:ad?0:j.budget_cents||b,open:-1,added:false,items:j.items.map(it=>({...it,on:true}))};S.out='ai';
-  AI.hist.push({q:text,a:`${j.title}：${j.items.map(i=>short(i.key)).join('、')}`.slice(0,280)});AI.hist=AI.hist.slice(-4);
+  if(ad)adImgs=[];S.ai={...j,ad,imgs,q:text,budget:ad?0:j.budget_cents||b,open:-1,added:false,items:j.items.map(it=>({...it,on:true}))};S.out='ai';
+  AI.hist.push({q:text||'（上傳團購海報）',a:`${j.title}：${j.items.map(i=>short(i.key)).join('、')}`.slice(0,280)});AI.hist=AI.hist.slice(-4);
   track('ai_result',{mode,intent:j.intent,item_count:j.items.length,value_cents:aiTotal(),model:j.model});
   if(j.items.length)track('set_view',{engine:'ai',value_cents:aiTotal(),entry:via});
   showOut(false);
  }catch(e){
   if(my!==seq)return;
   track('ai_fallback',{mode,reason:String(e&&e.message||e).slice(0,40)});
-  if(ad)return adLocal(text,via);
+  if(ad)return adLocal(text,via,imgs);
   S.ai=null;fromText(text);S.aiNote=AI.on===false?'':'小幫手暫時沒有回應，先用本地規則從這波特價幫你配。';askNow(via);
  }
 }
@@ -171,19 +171,20 @@ function openSet(items,o){
  S.ai={ad:!!o.ad,title:o.title,reply:o.reply,by:o.by,q:'',budget:o.budget||0,open:-1,added:false,intent:'set',suggestions:[],items:items.map(i=>({key:i.key,qty:i.qty,role:G[i.key].special?'這波':'商品',reason:'',alternates:similar(i.key),on:true}))};
  S.out='ai';AI.hist=[{q:o.title,a:items.map(i=>`${short(i.key)}×${i.qty}`).join('、').slice(0,280)}];
 }
-function adLocal(text,via){
+function adLocal(text,via,imgs=[]){
  const ks=[];
  for(const line of text.split(/[\n,，、;；]+/)){
   const t=line.replace(/(NZ)?\$\s*[\d.]+|[\d.]+\s*元/gi,' ').trim(),g=grams(t);if(g.size<2)continue;
   const hit=ITEMS.filter(i=>G[i.key].cats.length).map(i=>{const n=grams(i.name.replace(/[(（][^)）]*[)）]|【[^】]*】/g,''));return [i.key,shared(g,n)/Math.max(1,Math.min(g.size,n.size)),shared(g,n)];}).filter(x=>x[2]>=2&&x[1]>=.6).sort((a,b)=>b[2]-a[2]||b[1]-a[1])[0];
   if(hit&&!ks.includes(hit[0]))ks.push(hit[0]);
  }
- if(ks.length)openSet(ks.slice(0,12).map(key=>({key,qty:1})),{title:`廣告裡的商品，找到 ${Math.min(12,ks.length)} 款`,reply:'依品名比對，請確認是不是你要的那一款。',by:'依廣告文字的品名比對',ad:true});
- else{S.out='adnone';S.ai=null;}
+ if(ks.length)openSet(ks.slice(0,20).map(key=>({key,qty:1})),{title:`廣告裡的商品，找到 ${Math.min(20,ks.length)} 款`,reply:'依品名比對，請確認是不是你要的那一款。',by:'依廣告文字的品名比對',ad:true});
+ else{S.out='adnone';S.ai=null;S.adimg=imgs.length>0;}
  track('group_ad_match',{engine:'rules',item_count:ks.length,entry:via});showOut(true);
 }
 const aiOn=()=>S.ai.items.filter(i=>i.on),aiTotal=()=>S.ai?aiOn().reduce((n,i)=>n+G[i.key].price*i.qty,0):0;
-function thinkingHTML(){return `<div class="res think" role="status" id="res" tabindex="-1"><div class="rhead"><div><h3>小幫手正在挑⋯</h3><p>「${esc(S.aiq.length>50?S.aiq.slice(0,50)+'⋯':S.aiq)}」・從 ${N} 款商品裡找，大約 5–10 秒</p></div></div><ul class="slots">${'<li class="slot sk"><i></i><b></b><b></b></li>'.repeat(4)}</ul></div>`;}
+const pics=l=>l&&l.length?`<div class="adpics">${l.map((u,i)=>`<img src="${u}" alt="上傳的海報 ${i+1}">`).join('')}</div>`:'';
+function thinkingHTML(){return `<div class="res think" role="status" id="res" tabindex="-1"><div class="rhead"><div><h3>${S.aimgs.length?'小幫手正在看海報⋯':'小幫手正在挑⋯'}</h3><p>${S.aimgs.length?`${S.aimgs.length} 張海報`:`「${esc(S.aiq.length>50?S.aiq.slice(0,50)+'⋯':S.aiq)}」`}・從 ${N} 款商品裡找，大約 ${S.aimgs.length?'10–20':'5–10'} 秒</p></div></div>${pics(S.aimgs)}<ul class="slots">${'<li class="slot sk"><i></i><b></b><b></b></li>'.repeat(4)}</ul></div>`;}
 function aiTray(i,alts){
  const cur=S.ai.items[i],c=G[cur.key].price*cur.qty;
  return `<div class="tray" role="group" aria-label="可以換的商品">${alts.map(k=>{const t=G[k].price*cur.qty,df=t-c;return `<button data-aito="${k}" data-slot="${i}"><img src="${G[k].img}" alt=""><span>${esc(short(k))}<small>${df?`${df>0?'多':'少'} ${W.money(Math.abs(df))}`:'同價'}${G[k].special?'・特價':''}</small></span>${price({price:G[k].price})}</button>`;}).join('')}</div>`;
@@ -195,14 +196,14 @@ function aiHTML(){
   const p=G[it.key];
   if(!it.on)return `<li class="slot off"><b>已移除：${esc(short(it.key))}</b><span class="from">${price({price:p.price*it.qty})}</span><button class="out" data-aion="${i}">加回來</button></li>`;
   const alts=it.alternates.filter(k=>!a.items.some(x=>x.key===k));
-  return `<li class="slot ${a.open===i?'on':''}"><img src="${p.img}" alt="${esc(p.name)}" data-p="${it.key}"><div class="sname">${esc(it.role||'推薦')}${p.special?'・特價':''}</div><p>${esc(short(it.key))}${it.qty>1?` <small class="q">× ${it.qty}</small>`:''}</p>${price({price:p.price*it.qty,was:p.was?p.was*it.qty:0})}<small class="rs">${esc(it.reason)}</small><div class="act">${alts.length?`<button class="out" data-aiopen="${i}" aria-expanded="${a.open===i}">${a.open===i?'收起':'換一款'}</button>`:''}<button class="linkbtn" data-aioff="${i}">移除</button></div></li>${a.open===i?`<li class="traybox">${aiTray(i,alts)}</li>`:''}`;
+  return `<li class="slot ${a.open===i?'on':''}"><img src="${p.img}" alt="${esc(p.name)}" data-p="${it.key}"><div class="sname">${esc(it.role||'推薦')}${p.special?'・特價':''}</div><p>${esc(short(it.key))}${it.qty>1?` <small class="q">× ${it.qty}</small>`:''}</p>${price({price:p.price*it.qty,was:p.was?p.was*it.qty:0})}<small class="rs">${esc(it.reason)}</small>${a.ad?`<div class="qty adqty" data-qty="${it.key}">${qty(it.key)}</div>`:''}<div class="act">${alts.length?`<button class="out" data-aiopen="${i}" aria-expanded="${a.open===i}">${a.open===i?'收起':'換一款'}</button>`:''}<button class="linkbtn" data-aioff="${i}">移除</button></div></li>${a.open===i?`<li class="traybox">${aiTray(i,alts)}</li>`:''}`;
  }).join('');
  const follow=`<div class="follow">${a.suggestions.map(s=>`<button class="chip" data-follow="${esc(s)}">${esc(s)}</button>`).join('')}<form data-followf><input aria-label="還想怎麼調整" placeholder="還想怎麼調整？例如：換成不辣的、預算改 80 元"><button class="black">送出</button></form></div>`;
- if(!a.items.length)return `<div class="res" id="res" tabindex="-1"><div class="aihead"><img src="${A}shiba.png" alt=""><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div></div>${follow}</div>`;
- return `<div class="res" id="res" tabindex="-1" data-new="3 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div>${a.ad?'':`<button class="out" data-follow="換一組不一樣的">${fa('f021')} 換一組</button>`}</div>
+ if(!a.items.length)return `<div class="res" id="res" tabindex="-1"><div class="aihead"><img src="${A}shiba.png" alt=""><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div></div>${pics(a.imgs)}${follow}</div>`;
+ return `<div class="res" id="res" tabindex="-1" data-new="3 結果可以換、看得到總價"><div class="rhead"><div><h3 role="status">${esc(a.title)}</h3><p>${esc(a.reply)}</p></div>${a.ad?'':`<button class="out" data-follow="換一組不一樣的">${fa('f021')} 換一組</button>`}</div>${pics(a.imgs)}
  <div class="rbody"><ul class="slots">${tiles}</ul>
  <aside class="tot"><div class="price" id="set-total">${W.money(tot)}</div><p>${on.length} 樣${on.length!==a.items.length?`（移除 ${a.items.length-on.length} 樣）`:''}</p>${b?`<div class="meter ${tot>b?'over':''}" role="img" aria-label="預算 ${W.money(b)}，已用 ${W.money(tot)}"><i style="transform:scaleX(${Math.min(1,tot/b)})"></i></div><p>${tot>b?`<b class="warnt">超出預算 ${W.money(tot-b)}</b>，可以移除一樣`:`預算 ${W.money(b)}，還剩 ${W.money(b-tot)}`}</p>`:''}${sv?`<p class="sv">比原價省 ${W.money(sv)}</p>`:''}
- ${a.added?`<p class="done">${fa('f00c')} 已加入購物車</p><button class="pill" data-go="cart">查看購物車</button>`:`<button class="pill" data-aiadd ${on.length?'':'disabled'}>整組加入購物車</button>`}
+ ${a.added?`<p class="done">${fa('f00c')} 已加入購物車</p><button class="pill" data-go="cart">查看購物車</button>`:`<button class="pill" data-aiadd ${on.length?'':'disabled'}>${a.ad?'全部加入購物車':'整組加入購物車'}</button>`}
  ${on.length?`<button class="out sharebtn" data-share="ai">${fa('f1e0')} 分享這一組</button>`:''}
  <ul class="lim"><li>運費另計，特價品不計入免運額度</li>${lim}<li>${d.date}，${d.cutoff}</li></ul></aside></div>
  ${follow}<p class="by">${a.by?esc(a.by):`由 Claude 從旺群 ${N} 款商品挑選`}；價格依官網 ${UPDATED}，總價由系統計算。飲食限制依品名判斷，成分請看包裝。</p></div>`;
@@ -235,7 +236,7 @@ function outHTML(){
  const note=S.aiNote?`<p class="ainote">${esc(S.aiNote)}</p>`:'';
  if(S.out==='thinking')return thinkingHTML();
  if(S.out==='ai'&&S.ai)return aiHTML();
- if(S.out==='adnone')return `<div class="res note" id="res" tabindex="-1" role="status"><h3>廣告裡的商品沒有對到</h3><p>可以只貼商品名稱，一行一個，或直接看這波特價。</p><div class="acts"><a class="black" href="#cat/sale">回到秒殺團購</a></div></div>`;
+ if(S.out==='adnone')return `<div class="res note" id="res" tabindex="-1" role="status"><h3>${S.adimg?'這張海報暫時看不了':'廣告裡的商品沒有對到'}</h3><p>${S.adimg?'小幫手沒有回應。圖片還留著，可以回去再試一次，或直接打上商品名稱。':'可以只貼商品名稱，一行一個，或直接看這波特價。'}</p><div class="acts"><a class="black" href="#cat/sale">回到秒殺團購</a></div></div>`;
  const a=S.ask;
  if(S.out==='rest')return `<p class="glabel">這波特價可以這樣配</p>${ready(USESET.map(u=>[u,SP.build(u.key,5000,G),5000]))}`;
  if(S.out==='unknown'){const r=find(a.text);return note+`<div class="res note" role="status" tabindex="-1" id="res"><h3>${r.keys.length?`「${esc(a.text)}」有 ${r.keys.length} 款商品`:`還不確定「${esc(a.text)}」要怎麼配`}</h3><p>${r.keys.length?'這不是一種用途，所以先不幫你湊組合。':'目前會配這五種，選一個就好。'}</p><div class="acts">${r.keys.length?`<button class="black" data-say="${esc(a.text)}">看這 ${r.keys.length} 款</button>`:''}${USESET.map(u=>`<button class="out" data-useonly="${u.key}">${u.name}</button>`).join('')}</div></div>`;}
@@ -315,9 +316,34 @@ async function shareCopy(what){
  const b=$(`[data-shcopy="${what}"]`);if(b){const o=b.textContent;b.textContent=ok?'已複製，可以貼到群裡':'請長按文字手動複製';setTimeout(()=>{b.textContent=o;},2200);}
 }
 /* 秒殺團購頁上方：群裡發過的組合、貼廣告找商品 */
+/* 上傳海報：在瀏覽器縮小成 JPEG 再送出 */
+let adImgs=[],adMsg='';
+function adPrev(){return `${adImgs.map((u,i)=>`<span class="adthumb"><img src="${u}" alt="要找的海報 ${i+1}"><button type="button" data-adrm="${i}" aria-label="移除第 ${i+1} 張">✕</button></span>`).join('')}${adMsg?`<p class="fine" role="status">${esc(adMsg)}</p>`:''}`;}
+const adPaint=()=>{const e=$('#adprev');if(e)e.innerHTML=adPrev();};
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  for(const [max,q] of [[2000,.85],[1600,.8],[1200,.7]]){
+   const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   const d=c.toDataURL('image/jpeg',q);if(d.length<1350000)return d;
+  }
+  throw new Error('big');
+ }finally{URL.revokeObjectURL(url);}
+}
+async function addAds(files){
+ const l=[...files];if(!l.length)return;
+ let bad=0,over=0;adMsg='處理圖片中⋯';adPaint();
+ for(const f of l){if(adImgs.length>=3){over++;continue;}try{adImgs.push(await shrink(f));}catch{bad++;}}
+ adMsg=bad?`有 ${bad} 個檔案打不開，請改用 JPG 或 PNG 圖片，或直接截圖上傳。`:over?'一次最多 3 張。':'';adPaint();
+}
 function groupHTML(){
  return `<section class="grp"><div class="ybar">${fa('f0c0')} 群裡正在發的團購<small class="right">示意，正式版由小編發佈</small></div><div class="gcards">${USESET.map(u=>{const p=SP.build(u.key,5000,G).filter(Boolean);return p.length?`<article class="gcard"><b class="y">特價${u.name}一組</b><div class="gi">${p.slice(0,4).map(k=>`<img src="${G[k].img}" alt="" loading="lazy">`).join('')}</div><p>${p.map(k=>esc(short(k))).join('＋')}</p>${price({price:SP.total(p,G)})}<button class="pill" data-ready="${u.key}" data-budget="5000">打開這一組</button><button class="linkbtn" data-share="${u.key}">分享到群</button></article>`:'';}).join('')}</div>
- <form class="adbox" data-ad><label for="adtext"><b>在群裡看到廣告，找不到商品？</b>把廣告文字複製貼上，幫你找出裡面的商品。</label><textarea id="adtext" rows="3" maxlength="600" placeholder="例如：本週團購！貢丸 400g、霜降豬梅花肉片、旺仔小饅頭⋯"></textarea><button class="black">找出這些商品</button></form></section>`;
+ <form class="adbox" data-ad><label for="adtext"><b>在群裡看到廣告，找不到商品？</b>上傳群裡的海報圖，或把廣告文字貼上，幫你找出裡面的商品。</label>
+ <div class="adup"><label class="black upbtn">${fa('f03e')} 上傳海報圖<input type="file" id="adfile" accept="image/*" multiple></label><small>最多 3 張，也可以直接貼上或拖進來。圖片會送給 Claude 辨識，本站不保存；請不要上傳有個人資料的截圖。</small></div><div id="adprev">${adPrev()}</div>
+ <textarea id="adtext" rows="2" maxlength="600" aria-label="廣告文字（可不填）" placeholder="或貼上文字，例如：本週團購！貢丸 400g、霜降豬梅花肉片⋯"></textarea><button class="black">找出這些商品</button></form></section>`;
 }
 
 /* 特價活動 */
@@ -343,7 +369,7 @@ const ICONPATH=Object.fromEntries(CAT.categories.map(c=>[c.name,c.path]));
 function home(){
  const fresh=sortKeys(inCat('106'),'new').slice(0,10);
  const tiles=TOPS.map(t=>{const k=sortKeys(inCat(t.path),'rec')[0];return `<a href="#cat/${t.path}"><img src="${G[k].img}" alt="" loading="lazy">${esc(t.name)}<small>${COUNT[t.path]} 款</small></a>`;}).join('');
- $('#app').innerHTML=slider()+`<div class="wrap"><a class="grpin" href="#cat/sale">${fa('f0c0')}<span><b>群裡看到的團購在這裡</b><small>點開就是那一組；只有廣告文字也可以貼上來找商品</small></span><i>去看看 ›</i></a>${guide()}</div><div class="mcats"><h3>商品分類</h3><div class="g">${D.icons.map(c=>`<a href="#cat/${ICONPATH[c.t]||'all'}"><img src="${A+c.i}" alt=""><br>${c.t}</a>`).join('')}</div></div><div class="wrap">${saleHTML()}${personal()}
+ $('#app').innerHTML=slider()+`<div class="wrap"><a class="grpin" href="#cat/sale">${fa('f0c0')}<span><b>群裡看到的團購在這裡</b><small>點開就是那一組；只有海報圖也可以，上傳就能找到商品</small></span><i>去看看 ›</i></a>${guide()}</div><div class="mcats"><h3>商品分類</h3><div class="g">${D.icons.map(c=>`<a href="#cat/${ICONPATH[c.t]||'all'}"><img src="${A+c.i}" alt=""><br>${c.t}</a>`).join('')}</div></div><div class="wrap">${saleHTML()}${personal()}
  <section class="section"><div class="ybar">${fa('f005')} 新品到貨<a class="right more" href="#cat/106">看全部 ${COUNT['106']} 款 ›</a></div>${grid(fresh)}</section>
  <section class="section"><div class="ybar">${fa('f00a')} 依分類逛逛<small class="right">${N} 款商品</small></div><div class="tiles">${tiles}</div></section></div>`;
  watch();
@@ -554,6 +580,7 @@ document.addEventListener('click',e=>{
  else if(d.share)shareSet(d.share);
  else if(d.shch){SH.ch=d.shch;shareBox();}
  else if(d.shcopy)shareCopy(d.shcopy);
+ else if(d.adrm){adImgs.splice(+d.adrm,1);adMsg='';adPaint();}
  else if(d.shclose!==undefined)$('#sharebox').close();
  else if(d.toguide){S.ask.text=d.toguide;guideAI(d.toguide,'search');}
  else if(d.pair){const t=`我想買「${short(d.pair)}」，幫我搭配一餐`;S.ask.text=t;track('intent_submit',{entry:'product',engine:'ai'});guideAI(t,'product');}
@@ -575,7 +602,7 @@ document.addEventListener('click',e=>{
  else if(d.aito){const i=+d.slot,it=S.ai.items[i],old=it.key;it.alternates=[old,...it.alternates.filter(k=>k!==d.aito)];it.key=d.aito;it.reason='你換的這款。';S.ai.open=-1;aiChange('swap');focusOn(`[data-aiopen="${i}"]`);}
  else if(d.aioff){S.ai.items[+d.aioff].on=false;S.ai.open=-1;aiChange('remove');}
  else if(d.aion){S.ai.items[+d.aion].on=true;aiChange('add');}
- else if(d.aiadd!==undefined){const it=aiOn();it.forEach(i=>add(i.key,i.qty));S.ai.added=true;track('add_to_cart',{items:it.map(i=>({item_id:G[i.key].id||i.key,quantity:i.qty,unit_price_cents:G[i.key].price})),value_cents:aiTotal(),currency:'NZD',set_id:'ai',engine:'ai'});redoOut();focusOn('.tot [data-go]');toast(`已加入 ${it.length} 樣`);}
+ else if(d.aiadd!==undefined){const it=S.ai.ad?aiOn().filter(i=>!cart[i.key]):aiOn();it.forEach(i=>add(i.key,i.qty));S.ai.added=true;track('add_to_cart',{items:it.map(i=>({item_id:G[i.key].id||i.key,quantity:i.qty,unit_price_cents:G[i.key].price})),value_cents:it.reduce((n,i)=>n+G[i.key].price*i.qty,0),currency:'NZD',set_id:'ai',engine:'ai'});redoOut();focusOn('.tot [data-go]');toast(`已加入 ${it.length} 樣`);}
  else if(d.help!==undefined){if(route()!=='home')location.hash='home';setTimeout(()=>{const s=$('#ask-use');if(s){$('#sale').scrollIntoView({block:'start'});s.focus({preventScroll:true});}},60);}
  else if(d.who){who=d.who;if(remember)save();redoPersonal();}
  else if(b.id==='forget'){remember=false;who='c';try{localStorage.removeItem(PK);}catch{}track('preference_clear',{storage_scope:'this_browser_example'});redoPersonal();toast('已清除');}
@@ -600,7 +627,11 @@ document.addEventListener('click',e=>{
  else if(b.id==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(events,null,1)],{type:'application/json'}));a.download='wonchun-demo-events.json';a.click();}
  else if(b.id==='wipe'){events=[];try{localStorage.removeItem(EK);}catch{}render();}
 });
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length&&$('.adbox')){e.preventDefault();addAds(f);}});
+document.addEventListener('dragover',e=>{if(e.target.closest?.('.adbox'))e.preventDefault();});
+document.addEventListener('drop',e=>{if(e.target.closest?.('.adbox')){e.preventDefault();addAds([...e.dataTransfer.files].filter(x=>x.type.startsWith('image/')));}});
 document.addEventListener('change',e=>{
+ if(e.target.id==='adfile'){const f=[...e.target.files];e.target.value='';addAds(f);return;}
  const t=e.target;
  if(t.id==='mark')document.body.classList.toggle('mark',t.checked);
  else if(t.matches('[data-region]')){S.region=t.value;track('fulfilment_select',{region:S.region,fulfilment_type:S.region==='pickup'?'pickup':'delivery'});if(['cart','p','account'].includes(route()))render();else if((S.out==='set'||S.out==='ai')&&route()==='home')redoOut();else refresh();}
@@ -616,7 +647,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
  if(f.matches('[data-search]'))say(f.querySelector('input').value);
  else if(f.matches('[data-guide]')){S.ask.text=$('#ask-text').value;submitGuide();}
- else if(f.matches('[data-ad]')){const v=$('#adtext').value.trim();if(v){track('group_ad_paste',{length:v.length});guideAI(v,'group_ad','ad');}else $('#adtext').focus();}
+ else if(f.matches('[data-ad]')){const v=$('#adtext').value.trim();if(v||adImgs.length){track('group_ad_paste',{length:v.length,images:adImgs.length});guideAI(v,'group_ad','ad',[...adImgs]);}else{adMsg='請先上傳海報圖，或貼上廣告文字。';adPaint();}}
  else if(f.matches('[data-followf]')){const v=f.querySelector('input').value.trim();if(v)guideAI(v,'followup');}
  else if(f.matches('[data-checkout]'))submitOrder(f);
 });
@@ -638,7 +669,7 @@ if(qs.get('mark')==='1'){$('#mark').checked=true;document.body.classList.add('ma
 if(SP.use(qs.get('set'))){track('campaign_open',{campaign_id:qs.get('set')+'_special',origin:source});S.ask={text:'',use:qs.get('set'),budget:5000,avoid:'',people:0};syncText();go('group');}
 /* 分享連結：?s=編號.數量_編號&b=預算&source=wechat。編號只認目錄裡有的 */
 if(qs.get('s')){
- const got=new Set(),it=qs.get('s').split('_').slice(0,12).map(x=>{const [id,q]=x.split('.');return {key:BYID[id],qty:Math.max(1,Math.min(10,parseInt(q,10)||1))};}).filter(i=>i.key&&G[i.key]&&!got.has(i.key)&&got.add(i.key));
+ const got=new Set(),it=qs.get('s').split('_').slice(0,20).map(x=>{const [id,q]=x.split('.');return {key:BYID[id],qty:Math.max(1,Math.min(10,parseInt(q,10)||1))};}).filter(i=>i.key&&G[i.key]&&!got.has(i.key)&&got.add(i.key));
  if(it.length){
   openSet(it,{title:`分享給你的一組，${it.length} 樣`,reply:'可以換一款、移除，或整組加入購物車。也可以在下面跟小幫手說想怎麼調整。',budget:Math.max(0,Math.min(100000,parseInt(qs.get('b'),10)||0)),by:'這一組來自分享連結'});
   track('campaign_open',{campaign_id:'shared_set',origin:source,item_count:it.length});showOut(true);

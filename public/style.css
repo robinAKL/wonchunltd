@@ -566,3 +566,18 @@ footer a:hover{color:var(--w)}
 .grpin small{display:block;font-size:14px;color:var(--g)}
 .grpin>i:last-child{font-style:normal;font-weight:700;white-space:nowrap}
 .grpin:hover{background:var(--y)}
+.adup{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.adup small{font-size:13px;color:var(--g);line-height:1.5}
+.adbox .upbtn{grid-column:auto;display:inline-flex;align-items:center;gap:8px;flex:none;cursor:pointer;font-size:16px;font-weight:700;padding:0 18px;position:relative}
+.upbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.upbtn:focus-within{outline:3px solid #1a73e8;outline-offset:2px}
+#adprev{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+#adprev:empty{display:none}
+#adprev p{margin:0;width:100%}
+.adthumb{position:relative}
+.adthumb img,.adpics img{height:110px;max-width:220px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:var(--w);display:block}
+.adthumb button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:2px solid var(--w);background:var(--k);color:var(--w);font-size:14px;line-height:1;padding:0}
+.adpics{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+@media(max-width:767px){.adup{flex-direction:column;align-items:stretch}.adbox .upbtn{justify-content:center}}
+.slot .adqty{margin-top:8px}
+@media(max-width:767px){.slot .adqty{grid-column:2/4}}
