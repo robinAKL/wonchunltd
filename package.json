@@ -1,0 +1,15 @@
+{
+  "name": "wonchun-smartguide-demo",
+  "private": true,
+  "type": "module",
+  "description": "旺群購物 智能導購 Demo（網頁版）",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node tests/specials.test.cjs && node tests/engine.test.cjs && node tests/catalog.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "zod": "latest"
+  }
+}

@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');const W=(f=>{const m={exports:{}};new Function('module','window',require('fs').readFileSync(__dirname+'/../public/'+f,'utf8'))(m,{});return m.exports;})('engine.js');
+const full={people:2,flavor:'pork',soy:true,beans:true,oil:true};
+assert.equal(W.total(full),2695);
+assert.equal(W.total({...full,oil:false}),1946);
+assert.equal(W.total({...full,oil:false,beans:false}),1447);
+assert.equal(W.total({...full,people:1,oil:false,beans:false}),1248);
+assert.equal(W.total({...full,flavor:'chicken'}),2695);
+assert.equal(W.interpret('兩個人、想吃水餃、家裡有醬').hasSauce,true);
+assert.equal(W.interpret('一個人、想吃雞肉水餃').people,1);
+assert.equal(W.interpret('一個人、想吃雞肉水餃').flavor,'chicken');
+assert.deepEqual(W.search('餃子').keys,['pork','chicken','cabbage','shrimp','mushroom']);
+assert.deepEqual(W.search('dumpling').keys,['pork','chicken','cabbage','shrimp','mushroom']);
+assert.equal(W.search('不存在的商品').keys.length,0);
+assert.equal(W.delivery('north').date,'每週四出貨');
+assert.equal(W.delivery('central').date,'每週五出貨');
+assert.match(W.delivery('pickup').title,/自取/);
+assert.equal(W.selection(full).reduce((n,p)=>n+p.quantity,0),5);
+console.log('15 checks passed: cents arithmetic, customisation, intent parsing, synonyms, unknown query and fulfilment rules.');
